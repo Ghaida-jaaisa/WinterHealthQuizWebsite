@@ -1,16 +1,14 @@
 'use server'
 
-import { headers } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
-import type { QuizQuestion } from '@/payload-types'
+import { db } from '@/lib/db'
 import type { QuestionInput } from '@/lib/quiz-shared'
+import { isAdmin } from '@/lib/admin-auth'
 
-export async function saveQuestion(id: QuizQuestion['id'] | null, input: QuestionInput) {
+const isId = (id: unknown): id is string => typeof id === 'string' && /^[\da-f-]{36}$/i.test(id)
+
+export async function saveQuestion(id: string | null, input: QuestionInput) {
   try {
-    const payload = await getPayload({ config })
-    const { user } = await payload.auth({ headers: await headers() })
-    if (user?.collection !== 'admins') return { error: 'سجّلي الدخول أولاً.' }
+    if (!(await isAdmin())) return { error: 'سجّلي الدخول أولاً.' }
     if (!input || typeof input.prompt !== 'string' || !input.prompt.trim() || input.prompt.trim().length > 300 ||
       (input.topic !== 'health' && input.topic !== 'road') ||
       !['0', '1', '2', '3'].includes(input.correct) || !Array.isArray(input.options) || input.options.length !== 4 ||
@@ -19,14 +17,18 @@ export async function saveQuestion(id: QuizQuestion['id'] | null, input: Questio
       return { error: 'اكتبي السؤال وأربعة خيارات مختلفة وحددي إجابة صحيحة واحدة.' }
     }
     const data = {
-      prompt: input.prompt.trim(), topic: input.topic, correct: input.correct as QuizQuestion['correct'],
-      options: input.options.map((label) => ({ label: label.trim() })),
+      prompt: input.prompt.trim(), topic: input.topic, correct: Number(input.correct),
+      options: input.options.map((label) => label.trim()),
     }
     if (id !== null) {
-      if (typeof id !== 'string' && typeof id !== 'number') return { error: 'السؤال غير صالح.' }
-      await payload.update({ collection: 'quiz-questions', id, data, user, overrideAccess: false })
+      if (!isId(id)) return { error: 'السؤال غير صالح.' }
+      const { data: rows, error } = await db().from('quiz_questions')
+        .update({ ...data, updated_at: new Date().toISOString() }).eq('id', id).select('id')
+      if (error) throw error
+      if (!rows.length) return { error: 'السؤال غير موجود.' }
     } else {
-      await payload.create({ collection: 'quiz-questions', data, user, overrideAccess: false })
+      const { error } = await db().from('quiz_questions').insert(data)
+      if (error) throw error
     }
     return { ok: true }
   } catch {
@@ -34,13 +36,12 @@ export async function saveQuestion(id: QuizQuestion['id'] | null, input: Questio
   }
 }
 
-export async function removeQuestion(id: QuizQuestion['id']) {
+export async function removeQuestion(id: string) {
   try {
-    const payload = await getPayload({ config })
-    const { user } = await payload.auth({ headers: await headers() })
-    if (user?.collection !== 'admins') return { error: 'سجّلي الدخول أولاً.' }
-    if (typeof id !== 'string' && typeof id !== 'number') return { error: 'السؤال غير صالح.' }
-    await payload.delete({ collection: 'quiz-questions', id, user, overrideAccess: false })
+    if (!(await isAdmin())) return { error: 'سجّلي الدخول أولاً.' }
+    if (!isId(id)) return { error: 'السؤال غير صالح.' }
+    const { error } = await db().from('quiz_questions').delete().eq('id', id)
+    if (error) throw error
     return { ok: true }
   } catch {
     return { error: 'لم يُحذف السؤال. حاولي مرة أخرى.' }

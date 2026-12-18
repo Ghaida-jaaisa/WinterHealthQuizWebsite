@@ -1,34 +1,25 @@
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { isAdmin } from '@/lib/admin-auth'
+import { db, type QuestionRow } from '@/lib/db'
 import Dashboard from './dashboard'
 
 export const metadata = { title: 'إدارة الأسئلة | شتاء آمن', robots: { index: false } }
 
 export default async function DashboardPage() {
-  const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await headers() })
-  if (user?.collection !== 'admins') redirect('/studio')
+  if (!(await isAdmin())) redirect('/studio')
 
-  const questions = await payload.find({
-    collection: 'quiz-questions',
-    user,
-    overrideAccess: false,
-    depth: 0,
-    pagination: false,
-    sort: '-createdAt',
-    select: { prompt: true, topic: true, options: true, correct: true },
-  })
+  const { data, error } = await db().from('quiz_questions')
+    .select('id, prompt, topic, options, correct').order('created_at', { ascending: false })
+  if (error) throw error
 
   return (
     <Dashboard
-      questions={questions.docs.map(({ id, prompt, topic, options, correct }) => ({
+      questions={(data as Omit<QuestionRow, 'updated_at'>[]).map(({ id, prompt, topic, options, correct }) => ({
         id,
         prompt,
         topic,
-        options: options.map(({ label }) => label),
-        correct,
+        options,
+        correct: String(correct),
       }))}
     />
   )
