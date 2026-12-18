@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import type { QuizQuestion } from '@/payload-types'
 import { arabicNumber as n, letters, QUIZ_LIMIT, topics, type QuestionInput, type Topic } from '@/lib/quiz-shared'
 import { card, field, Footer, Header, Icon, Pill, primary, secondary } from '../../quiz-ui'
 import ConfirmDialog from '../../confirm-dialog'
 import { removeQuestion, saveQuestion } from '../actions'
+import { logout } from '../auth-actions'
 
-type AdminQuestion = QuestionInput & { id: QuizQuestion['id'] }
+type AdminQuestion = QuestionInput & { id: string }
 const empty = (): QuestionInput => ({ prompt: '', topic: 'health', options: ['', '', '', ''], correct: '' })
 
 export default function Dashboard({ questions }: { questions: AdminQuestion[] }) {
@@ -102,7 +102,7 @@ export default function Dashboard({ questions }: { questions: AdminQuestion[] })
         <section className="rounded-[30px] border border-line bg-[linear-gradient(110deg,#f1e8fb,#fdecf2,#fff4ee)] p-6 sm:p-9">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Pill><Icon name="spark" size={16} /> مساحة المشرفات</Pill>
-            <a href="/admin/logout" className={secondary}>تسجيل الخروج</a>
+            <form action={logout}><button type="submit" className={secondary}>تسجيل الخروج</button></form>
           </div>
           <h1 ref={heading} tabIndex={-1} className="mt-3 rounded-lg text-4xl font-black">لوحة التحكم</h1>
           <p className="mt-2 text-base font-medium text-muted">أديري بنك الأسئلة وتابعي لمحة عن نشاط الاختبار.</p>
