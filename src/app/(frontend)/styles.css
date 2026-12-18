@@ -1,4 +1,28 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
 @import "tailwindcss";
+
+@theme {
+  --font-sans: 'Tajawal', system-ui, sans-serif;
+  --color-ink: #3e2945;
+  --color-muted: #6b566e;
+  --color-accent: #a23d69;
+  --color-paper: #fffbf9;
+  --color-petal: #fcf0f5;
+  --color-line: #ecdfe9;
+}
+
+@layer base {
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  button:not(:disabled) { cursor: pointer; }
+}
+
+@keyframes score-bloom {
+  from { transform: scale(.78) rotate(-7deg); }
+  to { transform: scale(1) rotate(0); }
+}
 
 .figma-custom-code-fragment {
   display: contents;
