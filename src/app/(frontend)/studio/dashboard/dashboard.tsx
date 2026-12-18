@@ -11,7 +11,7 @@ import { removeQuestion, saveQuestion } from '../actions'
 type AdminQuestion = QuestionInput & { id: QuizQuestion['id'] }
 const empty = (): QuestionInput => ({ prompt: '', topic: 'health', options: ['', '', '', ''], correct: '' })
 
-export default function Dashboard({ questions, submissions }: { questions: AdminQuestion[]; submissions: number }) {
+export default function Dashboard({ questions }: { questions: AdminQuestion[] }) {
   const router = useRouter()
   const [editor, setEditor] = useState<{ id: AdminQuestion['id'] | null; input: QuestionInput } | null>(null)
   const [deleting, setDeleting] = useState<AdminQuestion | null>(null)
@@ -28,12 +28,6 @@ export default function Dashboard({ questions, submissions }: { questions: Admin
     wasEditing.current = editing
   }, [editing])
   const shown = questions.filter(q => (filter === 'all' || q.topic === filter) && q.prompt.includes(query.trim()))
-  const stats = [
-    { label: 'إجمالي الأسئلة', count: questions.length, icon: 'list', tone: 'bg-[#f9e5ef] text-accent' },
-    { label: 'المحاولات المكتملة', count: submissions, icon: 'trophy', tone: 'bg-[#eee5fb] text-[#604674]' },
-    { label: 'الأسئلة في كل محاولة', count: Math.min(questions.length, QUIZ_LIMIT), icon: 'spark', tone: 'bg-[#fbeadd] text-[#794f39]' },
-  ] as const
-
   function open(question?: AdminQuestion) {
     setError('')
     setFeedback('')
@@ -113,13 +107,7 @@ export default function Dashboard({ questions, submissions }: { questions: Admin
           <h1 ref={heading} tabIndex={-1} className="mt-3 rounded-lg text-4xl font-black">لوحة التحكم</h1>
           <p className="mt-2 text-base font-medium text-muted">أديري بنك الأسئلة وتابعي لمحة عن نشاط الاختبار.</p>
         </section>
-        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-          {stats.map(({ label, count, icon, tone }) => <article className={`${card} flex items-center gap-4 p-5`} key={label}>
-            <span className={`${tone} grid size-12 shrink-0 place-items-center rounded-2xl`}><Icon name={icon} /></span>
-            <div><h2 className="text-sm font-bold text-muted">{label}</h2><p className="text-3xl leading-none font-black">{n(count)}</p></div>
-          </article>)}
-        </div>
-        <section className={`${card} mt-6 p-5 sm:p-7`}>
+        <section className={`${card} mt-5 p-5 sm:p-7`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><h2 className="text-2xl font-black">بنك الأسئلة</h2><p className="mt-1 text-sm text-muted">تظهر أقدم {n(QUIZ_LIMIT)} سؤالًا في كل محاولة عند تجاوز هذا العدد.</p></div>
             <button type="button" className={primary} onClick={() => open()}><Icon name="plus" size={18} /> إضافة سؤال</button>
