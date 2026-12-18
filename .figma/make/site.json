@@ -1,1 +1,10 @@
-{}
+{
+  "description": "A friendly Arabic quiz for teenage girls that builds winter health and road safety awareness, with private scoring and tools for educators to manage questions.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
