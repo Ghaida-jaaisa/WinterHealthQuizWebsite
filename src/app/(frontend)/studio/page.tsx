@@ -10,7 +10,7 @@ export default function StudioSignIn() {
         <div className="mx-auto mb-5 grid size-20 place-items-center rounded-[26px] bg-[#f3e5f7] text-[#725184]"><Icon name="lock" size={34} /></div>
         <Pill tone="purple">للمشرفات فقط</Pill>
         <h1 className="mt-4 text-4xl font-black">دخول الإدارة</h1>
-        <p className="mt-2 text-base leading-relaxed font-medium text-muted">أدخلي اسم المستخدم وكلمة المرور لإدارة أسئلة الاختبار.</p>
+        <p className="mt-2 text-base leading-relaxed font-medium text-muted">أدخلي البريد الإلكتروني وكلمة المرور لحساب الإدارة.</p>
         <a href="/admin/login?redirect=%2Fstudio%2Fdashboard" className={`${primary} mt-6 w-full`}>تسجيل الدخول <Icon name="left" size={18} /></a>
         <p className="mt-5 text-sm font-medium text-muted">استخدمي بيانات حساب الإدارة فقط.</p>
       </section>
