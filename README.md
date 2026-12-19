@@ -1,8 +1,10 @@
 # Winter Safe — Winter Health & Road Safety Quiz
 
+![Project Screenshot](screenshots/homepage.png)
+
 An Arabic, right-to-left educational quiz that helps teenage girls build awareness of winter health and road safety. The application includes a public quiz experience and a lightweight, password-protected admin studio for managing the question bank.
 
-**Live application:** https://winterhealthquizwebsite.vercel.app  
+**Live application:** https://winter-quiz.vercel.app/
 **Admin studio:** `/studio`  
 **Repository:** https://github.com/Ghaida-jaaisa/WinterHealthQuizWebsite
 
@@ -173,8 +175,8 @@ Changing the hash invalidates existing admin sessions. Keep the password itself 
 
 ## Useful links
 
-- [Live application](https://winterhealthquizwebsite.vercel.app)
-- [Admin studio](https://winterhealthquizwebsite.vercel.app/studio)
+- [Live application](https://winter-quiz.vercel.app/)
+- [Admin studio](https://winter-quiz.vercel.app//studio)
 - [GitHub repository](https://github.com/Ghaida-jaaisa/WinterHealthQuizWebsite)
 - [Supabase dashboard](https://supabase.com/dashboard)
 - [Vercel dashboard](https://vercel.com/dashboard)
